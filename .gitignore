@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+deno.lock
+# Local Deno KV SQLite files (self-hosted dev)
+*.sqlite
+*.sqlite-*

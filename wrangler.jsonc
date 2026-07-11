@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "vela-currency",
+  "main": "worker/index.ts",
+  "compatibility_date": "2024-09-23",
+  // Required by @cloudflare/vitest-pool-workers; harmless for our web-standard-only code.
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Single KV blob holding ECB's latest snapshot. Create the namespace with:
+  //   npx wrangler kv namespace create RATES
+  // then paste the returned id below (and a preview_id for `wrangler dev`, if you want one).
+  "kv_namespaces": [
+    { "binding": "RATES", "id": "7ce2bf9510f04de4a7ee6445b2da99d3" }
+  ],
+
+  // Refresh ECB rates hourly. ECB publishes ~16:00 CET on business days; hourly polling is
+  // cheap (one GET/hour) and catches late/irregular publishes. scheduled() writes one KV put.
+  "triggers": { "crons": ["0 * * * *"] },
+
+  "observability": { "enabled": true }
+}

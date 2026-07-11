@@ -1,0 +1,17 @@
+{
+  "//": "Type-checks the Cloudflare Worker side (Deno side is checked via `deno check`).",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "types": ["@cloudflare/workers-types"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["worker/**/*.ts", "shared/**/*.ts"],
+  "exclude": ["worker/tests"]
+}
