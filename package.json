@@ -1,6 +1,7 @@
 {
   "private": true,
   "name": "vela-currency",
+  "license": "MIT",
   "description": "Latest fiat exchange rates (ECB) — Frankfurter-v2 compatible, dual-runtime (Deno + Cloudflare Workers)",
   "type": "module",
   "scripts": {
