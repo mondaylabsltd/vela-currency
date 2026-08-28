@@ -1,5 +1,7 @@
 # vela-currency
 
+[![docker](https://github.com/mondaylabsltd/vela-currency/actions/workflows/docker.yml/badge.svg)](https://github.com/mondaylabsltd/vela-currency/actions/workflows/docker.yml)
+
 Latest fiat exchange rates as a tiny **Rust** service with two deployment targets from one
 codebase: a **self-hosted server** (docker compose) and a **Cloudflare Worker** (wasm32).
 
@@ -67,7 +69,7 @@ crates/worker/          # Cloudflare Worker (wasm32 via workers-rs)
 | `GET /v2/rates?base=USD` | Rebased to USD — what the wallet calls |
 | `GET /v2/rates?base=USD&quotes=EUR,GBP,JPY` | Filtered to specific quotes |
 | `GET /rates` | Alias for `/v2/rates` |
-| `GET /health` | `{ service, status, date, currencies }` |
+| `GET /health` | `{ service, status, source, date, fetchedAt, currencies }` |
 | `GET /` | Human landing page |
 
 Response is a flat JSON array of `{ date, base, quote, rate }`, sorted by quote, including
@@ -76,7 +78,10 @@ figures. 1h cache with a long `stale-while-revalidate`.
 
 ## Run — self-hosted
 
-**Option A — prebuilt image** (no toolchain needed; multi-arch amd64 + arm64, published to
+Both options need only Docker on the server — no Rust, no Node (Option B compiles inside
+the build container).
+
+**Option A — prebuilt image** (nothing to clone; multi-arch amd64 + arm64, published to
 [ghcr](https://github.com/mondaylabsltd/vela-currency/pkgs/container/vela-currency) by CI
 on every push to main):
 
@@ -94,10 +99,11 @@ volumes:
 
 ```bash
 docker compose up -d
-curl localhost:8080/v2/rates?base=USD
+curl "localhost:8080/v2/rates?base=USD"
+# [{"date":"2026-08-27","base":"USD","quote":"AUD","rate":1.39081}, ...]
 ```
 
-**Option B — build from source** (this repo's `docker-compose.yml`):
+**Option B — build from source** (clone this repo, then use its `docker-compose.yml`):
 
 ```bash
 docker compose up -d --build
@@ -106,6 +112,8 @@ docker compose up -d --build
 Either way the snapshot persists in the `rates-data` volume, so a restart during ECB
 downtime still serves the last-known rates. Env (see `.env.example`): `PORT` (8080),
 `HOST` (0.0.0.0), `REFRESH_CRON` (`0 * * * *`), `SNAPSHOT_PATH` (`/data/snapshot.json`).
+To serve the wallet over HTTPS, put any TLS proxy in front (Caddy, Nginx, Cloudflare
+Tunnel) pointing at port 8080.
 
 Without docker:
 
@@ -116,13 +124,18 @@ cargo test                                    # all tests incl. the TS-parity go
 
 ## Run — Cloudflare Worker
 
+Needs Node.js (for wrangler), a Cloudflare account, and the Rust toolchain with the wasm
+target (`rustup target add wasm32-unknown-unknown`).
+
 ```bash
-npx wrangler kv namespace create RATES   # fresh setups only: paste the id into wrangler.jsonc
+npx wrangler login                       # once: connect wrangler to your Cloudflare account
+npx wrangler kv namespace create RATES   # once: then REPLACE the id in wrangler.jsonc with yours
 npx wrangler dev                         # local (miniflare; builds the wasm via worker-build)
 npx wrangler deploy
 ```
 
-Needs the `wasm32-unknown-unknown` target (`rustup target add wasm32-unknown-unknown`);
+The KV namespace id checked into `wrangler.jsonc` belongs to the original deployment — on
+your own account, `wrangler deploy` fails until you swap in the id from the create command.
 `worker-build` is auto-installed by the build command in `wrangler.jsonc`. The cron trigger
 (`0 * * * *`) invokes `scheduled()` to refresh the KV blob. Reads are served edge-hot from
 KV (eventually consistent, ~60s — irrelevant for daily rates).
