@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/server", "crates/worker"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Slim, wasm-friendly builds: the worker crate compiles core to wasm32-unknown-unknown.
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl"] }
+chrono = { version = "0.4", default-features = false, features = ["alloc"] }
+form_urlencoded = "1"
+
+[profile.release]
+lto = true
+# NB: no `strip` here — it strips the wasm custom sections wasm-bindgen needs, breaking
+# worker-build ("externref table required for catch wrappers"). The Dockerfile strips the
+# native server binary instead.

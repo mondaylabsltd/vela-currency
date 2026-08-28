@@ -1,0 +1,13 @@
+[package]
+name = "vela-currency-core"
+description = "Runtime-agnostic core: ECB parse, rebase, and the whole HTTP contract"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+chrono.workspace = true
+form_urlencoded.workspace = true

@@ -1,0 +1,25 @@
+[package]
+name = "vela-currency-server"
+description = "Self-hosted binary: axum HTTP + in-process cron refresh + JSON-file snapshot store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "vela-currency"
+path = "src/main.rs"
+
+[dependencies]
+vela-currency-core = { path = "../core" }
+serde_json.workspace = true
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "fs", "time", "signal"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+# rustls + embedded webpki roots -> static musl binary with no OpenSSL / CA-bundle needs.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots"] }
+cron = "0.15"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+tempfile = "3"

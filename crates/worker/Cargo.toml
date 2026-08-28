@@ -1,0 +1,15 @@
+[package]
+name = "vela-currency-worker"
+description = "Cloudflare Worker entrypoint (wasm32): fetch + scheduled, KV snapshot store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+vela-currency-core = { path = "../core" }
+worker = "0.8"
+serde_json.workspace = true
+console_error_panic_hook = "0.1"

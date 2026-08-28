@@ -1,0 +1,19 @@
+services:
+  vela-currency:
+    build: .
+    image: vela-currency:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      HOST: "0.0.0.0"
+      # 5-field cron for the ECB refresh (hourly by default)
+      REFRESH_CRON: "0 * * * *"
+      SNAPSHOT_PATH: /data/snapshot.json
+    volumes:
+      # Persists the last-known snapshot across restarts, so ECB downtime never blanks the API.
+      - rates-data:/data
+
+volumes:
+  rates-data:

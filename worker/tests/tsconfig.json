@@ -1,8 +1,0 @@
-{
-  "//": "Test-only scope: pulls in the `cloudflare:test` virtual module types from vitest-pool-workers.",
-  "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "types": ["@cloudflare/workers-types", "@cloudflare/vitest-pool-workers"]
-  },
-  "include": ["./**/*.ts", "../../shared/**/*.ts"]
-}

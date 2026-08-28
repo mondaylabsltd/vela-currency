@@ -1,0 +1,251 @@
+{
+  "home": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "content-type": "text/html; charset=utf-8"
+    },
+    "body": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>vela-currency</title></head><body style=\"font-family:system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem;line-height:1.6\"><h1>vela-currency</h1><p>Latest fiat exchange rates from the European Central Bank — Frankfurter&nbsp;v2 compatible.</p><p><a href=\"/v2/rates?base=USD\">/v2/rates?base=USD</a> &middot; <a href=\"/health\">/health</a></p></body></html>"
+  },
+  "health_full": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "no-store",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "{\"service\":\"vela-currency\",\"status\":\"ok\",\"source\":\"ecb\",\"date\":\"2026-07-10\",\"fetchedAt\":\"2026-07-10T16:00:00.000Z\",\"currencies\":6}"
+  },
+  "health_empty": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "no-store",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "{\"service\":\"vela-currency\",\"status\":\"empty\",\"source\":\"ecb\",\"date\":null,\"fetchedAt\":null,\"currencies\":0}"
+  },
+  "rates_default": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "[{\"date\":\"2026-07-10\",\"base\":\"EUR\",\"quote\":\"BGN\",\"rate\":1.9558},{\"date\":\"2026-07-10\",\"base\":\"EUR\",\"quote\":\"CHF\",\"rate\":0.9318},{\"date\":\"2026-07-10\",\"base\":\"EUR\",\"quote\":\"EUR\",\"rate\":1},{\"date\":\"2026-07-10\",\"base\":\"EUR\",\"quote\":\"GBP\",\"rate\":0.8471},{\"date\":\"2026-07-10\",\"base\":\"EUR\",\"quote\":\"JPY\",\"rate\":172.51},{\"date\":\"2026-07-10\",\"base\":\"EUR\",\"quote\":\"USD\",\"rate\":1.0823}]"
+  },
+  "rates_usd": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "[{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"BGN\",\"rate\":1.80708},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"CHF\",\"rate\":0.860944},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"EUR\",\"rate\":0.923958},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"GBP\",\"rate\":0.782685},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"JPY\",\"rate\":159.392},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"USD\",\"rate\":1}]"
+  },
+  "rates_alias": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "[{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"BGN\",\"rate\":1.80708},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"CHF\",\"rate\":0.860944},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"EUR\",\"rate\":0.923958},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"GBP\",\"rate\":0.782685},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"JPY\",\"rate\":159.392},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"USD\",\"rate\":1}]"
+  },
+  "rates_lower": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "[{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"BGN\",\"rate\":1.80708},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"CHF\",\"rate\":0.860944},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"EUR\",\"rate\":0.923958},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"GBP\",\"rate\":0.782685},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"JPY\",\"rate\":159.392},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"USD\",\"rate\":1}]"
+  },
+  "rates_quotes": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "[{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"EUR\",\"rate\":0.923958},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"GBP\",\"rate\":0.782685},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"JPY\",\"rate\":159.392}]"
+  },
+  "rates_quotes_no_base": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "[{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"EUR\",\"rate\":0.923958}]"
+  },
+  "rates_quotes_spaces": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "[{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"EUR\",\"rate\":0.923958},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"GBP\",\"rate\":0.782685}]"
+  },
+  "rates_quotes_empty": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "[{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"BGN\",\"rate\":1.80708},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"CHF\",\"rate\":0.860944},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"EUR\",\"rate\":0.923958},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"GBP\",\"rate\":0.782685},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"JPY\",\"rate\":159.392},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"USD\",\"rate\":1}]"
+  },
+  "rates_quotes_commas": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "[{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"BGN\",\"rate\":1.80708},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"CHF\",\"rate\":0.860944},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"EUR\",\"rate\":0.923958},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"GBP\",\"rate\":0.782685},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"JPY\",\"rate\":159.392},{\"date\":\"2026-07-10\",\"base\":\"USD\",\"quote\":\"USD\",\"rate\":1}]"
+  },
+  "rates_unknown_base": {
+    "status": 404,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "no-store",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "{\"status\":404,\"message\":\"unknown base currency: XXX\"}"
+  },
+  "rates_empty_base": {
+    "status": 404,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "no-store",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "{\"status\":404,\"message\":\"unknown base currency: \"}"
+  },
+  "rates_dup_base": {
+    "status": 200,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "[{\"date\":\"2026-07-10\",\"base\":\"GBP\",\"quote\":\"BGN\",\"rate\":2.30882},{\"date\":\"2026-07-10\",\"base\":\"GBP\",\"quote\":\"CHF\",\"rate\":1.09999},{\"date\":\"2026-07-10\",\"base\":\"GBP\",\"quote\":\"EUR\",\"rate\":1.1805},{\"date\":\"2026-07-10\",\"base\":\"GBP\",\"quote\":\"GBP\",\"rate\":1},{\"date\":\"2026-07-10\",\"base\":\"GBP\",\"quote\":\"JPY\",\"rate\":203.648},{\"date\":\"2026-07-10\",\"base\":\"GBP\",\"quote\":\"USD\",\"rate\":1.27765}]"
+  },
+  "rates_plus_base": {
+    "status": 404,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "no-store",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "{\"status\":404,\"message\":\"unknown base currency:  USD \"}"
+  },
+  "rates_503": {
+    "status": 503,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "no-store",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "{\"status\":503,\"message\":\"rates unavailable\"}"
+  },
+  "options": {
+    "status": 204,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400"
+    },
+    "body": ""
+  },
+  "not_found": {
+    "status": 404,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "no-store",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "{\"status\":404,\"message\":\"not found\"}"
+  },
+  "post_rates": {
+    "status": 404,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "no-store",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "{\"status\":404,\"message\":\"not found\"}"
+  },
+  "trailing_slash": {
+    "status": 404,
+    "headers": {
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-origin": "*",
+      "access-control-max-age": "86400",
+      "cache-control": "no-store",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": "{\"status\":404,\"message\":\"not found\"}"
+  }
+}

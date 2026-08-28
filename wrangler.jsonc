@@ -1,14 +1,16 @@
 {
   "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
   "name": "vela-currency",
-  "main": "worker/index.ts",
+  // Rust worker: worker-build compiles crates/worker to wasm32 and emits this JS shim.
+  "main": "crates/worker/build/worker/shim.mjs",
   "compatibility_date": "2024-09-23",
-  // Required by @cloudflare/vitest-pool-workers; harmless for our web-standard-only code.
-  "compatibility_flags": ["nodejs_compat"],
+  "build": {
+    "command": "cargo install -q worker-build && cd crates/worker && worker-build --release"
+  },
 
-  // Single KV blob holding ECB's latest snapshot. Create the namespace with:
+  // Single KV blob holding ECB's latest snapshot (same namespace, binding and key the TS
+  // version used — the live data carries over). Create a fresh namespace with:
   //   npx wrangler kv namespace create RATES
-  // then paste the returned id below (and a preview_id for `wrangler dev`, if you want one).
   "kv_namespaces": [
     { "binding": "RATES", "id": "7ce2bf9510f04de4a7ee6445b2da99d3" }
   ],

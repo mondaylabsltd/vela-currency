@@ -1,7 +1,7 @@
 # vela-currency
 
-Latest fiat exchange rates as a tiny, **dual-runtime** service — runs on both **Deno**
-(self-hosted / Deno Deploy) and **Cloudflare Workers** from one codebase.
+Latest fiat exchange rates as a tiny **Rust** service with two deployment targets from one
+codebase: a **self-hosted server** (docker compose) and a **Cloudflare Worker** (wasm32).
 
 It is a drop-in for the single Frankfurter endpoint the Vela wallet actually uses:
 
@@ -13,48 +13,50 @@ Data comes from the **European Central Bank** daily reference rates (one plain H
 ~30 currencies, covers every major). No database, no multi-provider blending — just fetch,
 rebase, cache, serve.
 
+> Rewritten from the original dual-runtime TypeScript (Deno + Workers) implementation — see
+> git history. The HTTP contract is byte-for-byte identical (verified by a golden test
+> generated from the TS version), and the Worker keeps the same KV namespace, binding and
+> key, so the live blob carries over untouched.
+
 ## Why this is small
 
 The upstream Frankfurter is large because it blends 84 institutional sources with
 cross-provider consensus and recency-weighting over a rolling window. The wallet only needs
 the *latest* USD-based rates, and a single authoritative source (ECB) covers every currency
 it lists. That removes the database, the scheduler process, the 84 adapters, consensus,
-weighted-average and carry-forward — leaving fetch → rebase → KV blob → serve.
+weighted-average and carry-forward — leaving fetch → rebase → blob → serve.
 
 ## Architecture
 
 ```
-        ┌─ CF Cron Trigger ─┐                     ┌───────────────┐
-        │   or Deno.cron    │─ refreshRates() ───▶│  ECB daily XML │
-        └───────────────────┘                     └───────────────┘
+        ┌─ CF Cron Trigger ──┐                    ┌───────────────┐
+        │  or in-process cron │─ refresh_rates ──▶│  ECB daily XML │
+        └────────────────────┘                    └───────────────┘
                  │ writes one blob                        │ parse (EUR-based)
                  ▼                                         ▼
-        ┌──────────────────┐   read     ┌──────────────────────────────────┐
-        │  RateStore (KV)  │◀───────────│  GET /v2/rates?base=USD           │
-        │  ecb:latest blob │            │  buildRates() rebases EUR→base    │
-        └──────────────────┘            │  → [{date,base,quote,rate}]       │
-                                        └──────────────────────────────────┘
+        ┌──────────────────────┐   read   ┌──────────────────────────────────┐
+        │ snapshot store        │◀────────│  GET /v2/rates?base=USD           │
+        │ (KV blob / JSON file) │         │  build_rates() rebases EUR→base   │
+        └──────────────────────┘          │  → [{date,base,quote,rate}]       │
+                                          └──────────────────────────────────┘
 ```
 
-Layout mirrors `vela-bundler`: a runtime-agnostic `shared/` core + thin per-runtime
-entrypoints. The only per-runtime seam is the `RateStore` (dependency-injected).
+Cargo workspace: a runtime-agnostic core + thin per-runtime entrypoints. The only
+per-runtime seams are storage, scheduling and transport.
 
 ```
-shared/                 # runtime-agnostic — web-standard APIs only
-  config/types.ts       #   RateRecord, Snapshot, RateStore interface
-  ecb.ts                #   fetch + parse ECB daily XML  → Snapshot (EUR-based)
-  rates.ts              #   buildRates(): rebase EUR→any base, Frankfurter v2 shape
-  refresh.ts            #   refreshRates() ingest + getSnapshot() cached read/lazy-fill
-  http.ts               #   the whole router (both runtimes call this)
-  cors.ts
-deno/                   # Deno entrypoint
-  main.ts               #   Deno.serve + Deno.cron, Deno KV store
-  store.ts  config.ts
-worker/                 # Cloudflare Worker entrypoint
-  index.ts              #   export default { fetch, scheduled }
-  store.ts  types.ts    #   CfKvStore (KV binding), Env
-tests/                  # Deno unit tests (shared logic)
-worker/tests/           # Worker test in real workerd (vitest-pool-workers)
+crates/core/            # runtime-agnostic (also compiles to wasm32)
+  src/types.rs          #   RateRecord, Snapshot (JSON shapes = the API contract)
+  src/ecb.rs            #   parse ECB daily XML → Snapshot (EUR-based)
+  src/rates.rs          #   build_rates(): rebase EUR→any base, Frankfurter v2 shape
+  src/api.rs            #   the whole HTTP contract: routes, bodies, headers, CORS
+  tests/golden.rs       #   byte-for-byte parity with the original TS implementation
+crates/server/          # self-hosted binary (axum + tokio)
+  src/main.rs           #   serve + in-process cron refresh + lazy cold fill
+  src/store.rs          #   JSON file store (docker volume), atomic writes
+  src/config.rs         #   PORT / HOST / REFRESH_CRON / SNAPSHOT_PATH
+crates/worker/          # Cloudflare Worker (wasm32 via workers-rs)
+  src/lib.rs            #   fetch + scheduled events, KV binding "RATES"
 ```
 
 ## Endpoints
@@ -69,36 +71,39 @@ worker/tests/           # Worker test in real workerd (vitest-pool-workers)
 | `GET /` | Human landing page |
 
 Response is a flat JSON array of `{ date, base, quote, rate }`, sorted by quote, including
-the base identity row (`quote == base`, `rate == 1`).
+the base identity row (`quote == base`, `rate == 1`). Rates are rounded to 6 significant
+figures. 1h cache with a long `stale-while-revalidate`.
 
-## Run — Deno
+## Run — self-hosted (docker compose)
 
 ```bash
-deno task dev      # watch mode on :8080 (fetches ECB on boot into Deno KV)
-deno task start    # production
-deno task test     # unit tests
-deno task check    # typecheck
+docker compose up -d --build
+curl localhost:8080/v2/rates?base=USD
 ```
 
-Env: `PORT` (8080), `HOST` (0.0.0.0), `REFRESH_CRON` (`0 * * * *`). See `.env.example`.
-Self-hosted deploy is a single long-lived process (systemd `ExecStart=deno task start`);
-Deno KV persists the snapshot across restarts. On **Deno Deploy**, move the `Deno.cron(...)`
-call to module top-level.
+The snapshot persists in the `rates-data` volume, so a restart during ECB downtime still
+serves the last-known rates. Env (see `.env.example`): `PORT` (8080), `HOST` (0.0.0.0),
+`REFRESH_CRON` (`0 * * * *`), `SNAPSHOT_PATH` (`/data/snapshot.json`).
+
+Without docker:
+
+```bash
+cargo run --release -p vela-currency-server   # listens on :8080, fetches ECB on boot
+cargo test                                    # all tests incl. the TS-parity golden suite
+```
 
 ## Run — Cloudflare Worker
 
 ```bash
-npm install
-npx wrangler kv namespace create RATES     # paste the id into wrangler.jsonc
-npm run dev            # local (miniflare)
-npm run typecheck      # tsc (worker + shared)
-npm run test:worker    # vitest in real workerd
-npm run deploy         # wrangler deploy
+npx wrangler kv namespace create RATES   # fresh setups only: paste the id into wrangler.jsonc
+npx wrangler dev                         # local (miniflare; builds the wasm via worker-build)
+npx wrangler deploy
 ```
 
-The cron trigger (`0 * * * *` in `wrangler.jsonc`) invokes `scheduled()` to refresh the KV
-blob. Reads are served edge-hot from KV (eventually consistent, ~60s — irrelevant for
-daily rates).
+Needs the `wasm32-unknown-unknown` target (`rustup target add wasm32-unknown-unknown`);
+`worker-build` is auto-installed by the build command in `wrangler.jsonc`. The cron trigger
+(`0 * * * *`) invokes `scheduled()` to refresh the KV blob. Reads are served edge-hot from
+KV (eventually consistent, ~60s — irrelevant for daily rates).
 
 ## Point the wallet at it
 
@@ -109,8 +114,8 @@ Frankfurter v2, so `normalizeRates` and the settings-page health check work unch
 ## Notes / limits
 
 - **Single source (ECB).** ~30 currencies, EUR-published, rebased on the fly. To widen the
-  long tail later, add another source in `shared/` and merge before `store.write` — but the
-  wallet does not need it.
+  long tail later, add another source in `crates/core/` and merge before the store write —
+  but the wallet does not need it.
 - **Freshness.** ECB publishes ~16:00 CET on business days; on weekends/holidays the latest
   business-day rates are served (ECB's own file behavior). Hourly refresh + 1h/`swr` cache.
 - **Not implemented** (Frankfurter has them, the wallet does not use them): historical
