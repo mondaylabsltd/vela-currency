@@ -8,11 +8,12 @@
     "command": "cargo install -q worker-build && cd crates/worker && worker-build --release"
   },
 
-  // Single KV blob holding ECB's latest snapshot (same namespace, binding and key the TS
-  // version used — the live data carries over). Create a fresh namespace with:
-  //   npx wrangler kv namespace create RATES
+  // Single KV blob holding ECB's latest snapshot. No id on purpose: wrangler's automatic
+  // provisioning creates and links a namespace on a first deploy to a fresh account, and an
+  // already-deployed Worker keeps its linked namespace across deploys — so clones need no
+  // edits here, and the original deployment keeps serving its live data.
   "kv_namespaces": [
-    { "binding": "RATES", "id": "7ce2bf9510f04de4a7ee6445b2da99d3" }
+    { "binding": "RATES" }
   ],
 
   // Refresh ECB rates hourly. ECB publishes ~16:00 CET on business days; hourly polling is

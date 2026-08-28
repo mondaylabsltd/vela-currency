@@ -128,15 +128,15 @@ Needs Node.js (for wrangler), a Cloudflare account, and the Rust toolchain with 
 target (`rustup target add wasm32-unknown-unknown`).
 
 ```bash
-npx wrangler login                       # once: connect wrangler to your Cloudflare account
-npx wrangler kv namespace create RATES   # once: then REPLACE the id in wrangler.jsonc with yours
-npx wrangler dev                         # local (miniflare; builds the wasm via worker-build)
+npx wrangler login   # once: connect wrangler to your Cloudflare account
+npx wrangler dev     # local (miniflare; builds the wasm via worker-build)
 npx wrangler deploy
 ```
 
-The KV namespace id checked into `wrangler.jsonc` belongs to the original deployment — on
-your own account, `wrangler deploy` fails until you swap in the id from the create command.
-`worker-build` is auto-installed by the build command in `wrangler.jsonc`. The cron trigger
+No config edits needed: the `RATES` KV binding carries no namespace id, so wrangler's
+automatic provisioning creates and links a namespace on your first deploy (and an
+already-deployed Worker keeps its existing namespace on later deploys). `worker-build` is
+auto-installed by the build command in `wrangler.jsonc`. The cron trigger
 (`0 * * * *`) invokes `scheduled()` to refresh the KV blob. Reads are served edge-hot from
 KV (eventually consistent, ~60s — irrelevant for daily rates).
 
