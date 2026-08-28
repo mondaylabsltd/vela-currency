@@ -136,7 +136,11 @@ npx wrangler deploy
 No config edits needed: the `RATES` KV binding carries no namespace id, so wrangler's
 automatic provisioning creates and links a namespace on your first deploy (and an
 already-deployed Worker keeps its existing namespace on later deploys). `worker-build` is
-auto-installed by the build command in `wrangler.jsonc`. The cron trigger
+auto-installed by the build command in `wrangler.jsonc`.
+
+Git-connected deploys ([Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/))
+also work out of the box: the build command bootstraps the Rust toolchain itself, since
+Cloudflare's build image ships none. The cron trigger
 (`0 * * * *`) invokes `scheduled()` to refresh the KV blob. Reads are served edge-hot from
 KV (eventually consistent, ~60s — irrelevant for daily rates).
 
