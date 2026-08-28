@@ -4,8 +4,10 @@
   // Rust worker: worker-build compiles crates/worker to wasm32 and emits this JS shim.
   "main": "crates/worker/build/worker/shim.mjs",
   "compatibility_date": "2024-09-23",
+  // Self-bootstrapping build: Cloudflare's Workers Builds image ships no Rust toolchain,
+  // so install rustup (with the wasm target) when cargo is absent. No-op locally.
   "build": {
-    "command": "cargo install -q worker-build && cd crates/worker && worker-build --release"
+    "command": "if ! command -v cargo >/dev/null 2>&1; then curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable --target wasm32-unknown-unknown; fi; [ -f \"$HOME/.cargo/env\" ] && . \"$HOME/.cargo/env\"; cargo install -q worker-build && cd crates/worker && worker-build --release"
   },
 
   // Single KV blob holding ECB's latest snapshot. No id on purpose: wrangler's automatic
