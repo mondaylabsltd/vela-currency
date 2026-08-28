@@ -74,16 +74,38 @@ Response is a flat JSON array of `{ date, base, quote, rate }`, sorted by quote,
 the base identity row (`quote == base`, `rate == 1`). Rates are rounded to 6 significant
 figures. 1h cache with a long `stale-while-revalidate`.
 
-## Run — self-hosted (docker compose)
+## Run — self-hosted
+
+**Option A — prebuilt image** (no toolchain needed; multi-arch amd64 + arm64, published to
+[ghcr](https://github.com/mondaylabsltd/vela-currency/pkgs/container/vela-currency) by CI
+on every push to main):
+
+```yaml
+# docker-compose.yml on your server
+services:
+  vela-currency:
+    image: ghcr.io/mondaylabsltd/vela-currency:latest
+    restart: unless-stopped
+    ports: ["8080:8080"]
+    volumes: [rates-data:/data]
+volumes:
+  rates-data:
+```
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 curl localhost:8080/v2/rates?base=USD
 ```
 
-The snapshot persists in the `rates-data` volume, so a restart during ECB downtime still
-serves the last-known rates. Env (see `.env.example`): `PORT` (8080), `HOST` (0.0.0.0),
-`REFRESH_CRON` (`0 * * * *`), `SNAPSHOT_PATH` (`/data/snapshot.json`).
+**Option B — build from source** (this repo's `docker-compose.yml`):
+
+```bash
+docker compose up -d --build
+```
+
+Either way the snapshot persists in the `rates-data` volume, so a restart during ECB
+downtime still serves the last-known rates. Env (see `.env.example`): `PORT` (8080),
+`HOST` (0.0.0.0), `REFRESH_CRON` (`0 * * * *`), `SNAPSHOT_PATH` (`/data/snapshot.json`).
 
 Without docker:
 
